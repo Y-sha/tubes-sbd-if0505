@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Perpustakaan - Tugas Besar SBD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-700 text-white px-6 py-4 shadow flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold">Sistem Informasi Perpustakaan (perpustakaan)</h1>
+        </div>
+        <div id="userInfo" class="text-sm flex items-center gap-3">
+            <span class="bg-indigo-900 px-3 py-1 rounded">Akun: Belum Login</span>
+        </div>
+    </nav>
+
+    <!-- Navigasi Tab Dinamis per Role -->
+    <div class="max-w-7xl mx-auto mt-6 px-4">
+        <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
+            <button id="nav-login" onclick="showTab('login')" class="tab-btn bg-indigo-600 text-white px-4 py-2 rounded font-medium">Login</button>
+            <button id="nav-buku" onclick="showTab('buku')" class="tab-btn hidden bg-white text-slate-700 px-4 py-2 rounded font-medium shadow-sm">Daftar Buku</button>
+            <button id="nav-peminjaman" onclick="showTab('peminjaman')" class="tab-btn hidden bg-white text-slate-700 px-4 py-2 rounded font-medium shadow-sm">Data Peminjaman (1 Juta Baris)</button>
+            <button id="nav-transaksi" onclick="showTab('transaksi')" class="tab-btn hidden bg-white text-slate-700 px-4 py-2 rounded font-medium shadow-sm">Transaksi Pinjam/Kembali</button>
+            <button id="nav-kategori" onclick="showTab('kategori')" class="tab-btn hidden bg-white text-slate-700 px-4 py-2 rounded font-medium shadow-sm">Data Kategori</button>
+            <button id="nav-laporan" onclick="showTab('laporan')" class="tab-btn hidden bg-white text-slate-700 px-4 py-2 rounded font-medium shadow-sm">Laporan Agregasi</button>
+        </div>
+
+        <!-- TAB LOGIN -->
+        <div id="tab-login" class="tab-content bg-white p-6 rounded-lg shadow mt-4 max-w-md mx-auto">
+            <h2 class="text-lg font-bold mb-4">Login Pengguna</h2>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Email</label>
+                    <input type="email" id="loginEmail" value="admin@perpus.ac.id" required class="w-full border rounded px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Password</label>
+                    <input type="password" id="loginPass" value="password123" required class="w-full border rounded px-3 py-2 mt-1">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded font-semibold hover:bg-indigo-700">Masuk</button>
+            </form>
+            <div class="mt-4 text-xs bg-slate-50 p-3 rounded border">
+                <p class="font-semibold mb-1">Password: <code>password123</code>:</p>
+                <ul class="list-disc ml-4 space-y-1">
+                    <li><b>Admin:</b> admin@perpus.ac.id</li>
+                    <li><b>Pustakawan:</b> pustakawan@perpus.ac.id</li>
+                    <li><b>Anggota:</b> anggota@perpus.ac.id</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- TAB DAFTAR / CRUD BUKU -->
+        <div id="tab-buku" class="tab-content hidden bg-white p-6 rounded-lg shadow mt-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="judulTabBuku" class="text-lg font-bold">Daftar Katalog Buku</h2>
+                <span id="badgeRoleBuku" class="text-xs px-2.5 py-1 rounded bg-slate-200 font-medium">Mode Baca</span>
+            </div>
+
+            <!-- Form Tambah Buku (Disembunyikan untuk Anggota) -->
+            <form id="formTambahBuku" onsubmit="saveBuku(event)" class="hidden grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded border">
+                <input type="number" id="bukuKat" placeholder="ID Kategori (1-3000)" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="bukuIsbn" placeholder="ISBN" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="bukuJudul" placeholder="Judul Buku" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="bukuPenulis" placeholder="Penulis" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="bukuPenerbit" placeholder="Penerbit" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="number" id="bukuTahun" placeholder="Tahun (mis. 2025)" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="number" id="bukuStok" placeholder="Stok Total" required class="border rounded px-2 py-1.5 text-sm">
+                <button type="submit" class="bg-indigo-600 text-white rounded px-3 py-1.5 text-sm font-semibold hover:bg-indigo-700">+ Tambah Buku</button>
+            </form>
+
+            <div class="mb-3 flex gap-2">
+                <input type="text" id="searchBuku" placeholder="Cari judul / penulis / ISBN..." class="border rounded px-3 py-1.5 text-sm w-72">
+                <button onclick="loadBuku()" class="bg-slate-700 text-white px-4 py-1.5 rounded text-sm">Cari Buku</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border">
+                    <thead class="bg-slate-100 border-b">
+                        <tr>
+                            <th class="p-2">ID</th>
+                            <th class="p-2">ISBN</th>
+                            <th class="p-2">Judul</th>
+                            <th class="p-2">Penulis</th>
+                            <th class="p-2">Kategori</th>
+                            <th class="p-2">Stok Tersedia</th>
+                            <th id="colAksiBuku" class="p-2 hidden">Aksi (Admin)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyBuku"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB PEMINJAMAN (1 JUTA BARIS + PAGINASI) -->
+        <div id="tab-peminjaman" class="tab-content hidden bg-white p-6 rounded-lg shadow mt-4">
+            <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+                <div>
+                    <h2 class="text-lg font-bold">Riwayat Peminjaman (Paginasi 1 Juta Baris)</h2>
+                    <p id="pinjamStats" class="text-xs text-slate-500">Memuat statistik...</p>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="filterKode" placeholder="Cari Kode (mis. TRX-0099)" class="border rounded px-3 py-1.5 text-sm">
+                    <select id="filterStatus" class="border rounded px-3 py-1.5 text-sm">
+                        <option value="">Semua Status</option>
+                        <option value="dipinjam">Dipinjam</option>
+                        <option value="kembali">Kembali</option>
+                        <option value="terlambat">Terlambat</option>
+                    </select>
+                    <button onclick="loadPeminjaman(1)" class="bg-indigo-600 text-white px-4 py-1.5 rounded text-sm">Filter</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border">
+                    <thead class="bg-slate-100 border-b">
+                        <tr>
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Kode Transaksi</th>
+                            <th class="p-2">Peminjam</th>
+                            <th class="p-2">Judul Buku</th>
+                            <th class="p-2">Tgl Pinjam</th>
+                            <th class="p-2">Jatuh Tempo</th>
+                            <th class="p-2">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPeminjaman"></tbody>
+                </table>
+            </div>
+            <div class="flex justify-between items-center mt-4 text-sm">
+                <button onclick="changePage(-1)" class="bg-slate-200 px-3 py-1 rounded">← Sebelumnya</button>
+                <span id="pageIndicator">Halaman 1</span>
+                <button onclick="changePage(1)" class="bg-slate-200 px-3 py-1 rounded">Berikutnya →</button>
+            </div>
+        </div>
+
+        <!-- TAB TRANSAKSI MULTI-TABEL -->
+        <div id="tab-transaksi" class="tab-content hidden grid md:grid-cols-2 gap-6 mt-4">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-lg font-bold mb-2">Transaksi Peminjaman Baru</h2>
+                <p class="text-xs text-slate-500 mb-4">Menjalankan INSERT <code>peminjaman</code> + UPDATE stok <code>buku</code> dalam 1 transaksi atomik.</p>
+                <form onsubmit="handlePinjam(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium">ID Anggota (1 - 5000)</label>
+                        <input type="number" id="trxIdAnggota" value="3" required class="w-full border rounded px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">ID Buku (1 - 5000)</label>
+                        <input type="number" id="trxIdBuku" value="1" required class="w-full border rounded px-3 py-2">
+                    </div>
+                    <button type="submit" class="bg-emerald-600 text-white px-4 py-2 rounded font-semibold">Proses Pinjam Buku</button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-lg font-bold mb-2">Transaksi Pengembalian Buku</h2>
+                <p class="text-xs text-slate-500 mb-4">Mengubah <code>peminjaman</code>, menambah stok <code>buku</code>, dan membuat <code>denda</code> jika telat.</p>
+                <form onsubmit="handleKembali(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium">ID Peminjaman (Status 'dipinjam')</label>
+                        <input type="number" id="kembaliIdPinjam" placeholder="Masukkan ID Peminjaman" required class="w-full border rounded px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Simulasi Keterlambatan (Hari)</label>
+                        <input type="number" id="kembaliTelat" value="0" min="0" class="w-full border rounded px-3 py-2">
+                    </div>
+                    <button type="submit" class="bg-amber-600 text-white px-4 py-2 rounded font-semibold">Proses Pengembalian</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB CRUD KATEGORI -->
+        <div id="tab-kategori" class="tab-content hidden bg-white p-6 rounded-lg shadow mt-4">
+            <h2 class="text-lg font-bold mb-4">Manajemen Kategori Buku</h2>
+            <form onsubmit="saveKategori(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded border">
+                <input type="text" id="katKode" placeholder="Kode (mis. KAT-9999)" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="katNama" placeholder="Nama Kategori" required class="border rounded px-2 py-1.5 text-sm">
+                <input type="text" id="katDesc" placeholder="Deskripsi" class="border rounded px-2 py-1.5 text-sm">
+                <button type="submit" class="bg-indigo-600 text-white rounded px-3 py-1.5 text-sm font-semibold">+ Tambah Kategori</button>
+            </form>
+            <table class="w-full text-sm text-left border">
+                <thead class="bg-slate-100 border-b">
+                    <tr>
+                        <th class="p-2">ID</th>
+                        <th class="p-2">Kode</th>
+                        <th class="p-2">Nama Kategori</th>
+                        <th class="p-2">Deskripsi</th>
+                        <th id="colAksiKat" class="p-2 hidden">Aksi (Admin)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyKategori"></tbody>
+            </table>
+        </div>
+
+        <!-- TAB LAPORAN AGREGASI -->
+        <div id="tab-laporan" class="tab-content hidden grid md:grid-cols-2 gap-6 mt-4">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-lg font-bold mb-3">Top 10 Buku Paling Sering Dipinjam</h2>
+                <table class="w-full text-sm text-left border">
+                    <thead class="bg-slate-100 border-b">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Judul Buku</th>
+                            <th class="p-2">Penulis</th>
+                            <th class="p-2">Total Pinjam</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyTopBuku"></tbody>
+                </table>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-lg font-bold mb-3">Rekap Peminjaman 12 Bulan Terakhir</h2>
+                <table class="w-full text-sm text-left border">
+                    <thead class="bg-slate-100 border-b">
+                        <tr>
+                            <th class="p-2">Bulan</th>
+                            <th class="p-2">Total Transaksi</th>
+                            <th class="p-2">Terlambat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyBulanan"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let currentUser = null;
+
+        function authHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'x-user-role': currentUser ? currentUser.role : ''
+            };
+        }
+
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + name).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById('nav-' + name);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-700');
+                activeBtn.classList.add('bg-indigo-600', 'text-white');
+            }
+
+            if (name === 'peminjaman') loadPeminjaman(1);
+            if (name === 'buku') loadBuku();
+            if (name === 'kategori') loadKategori();
+            if (name === 'laporan') loadLaporan();
+        }
+
+        function aturTampilanRole(role) {
+            const allTabs = ['buku', 'peminjaman', 'transaksi', 'kategori', 'laporan'];
+            allTabs.forEach(t => document.getElementById('nav-' + t).classList.add('hidden'));
+
+            const formTambahBuku = document.getElementById('formTambahBuku');
+            const colAksiBuku = document.getElementById('colAksiBuku');
+            const colAksiKat = document.getElementById('colAksiKat');
+            const badgeBuku = document.getElementById('badgeRoleBuku');
+
+            if (role === 'anggota') {
+                // Anggota: Hanya tab Daftar Buku (read-only)
+                document.getElementById('nav-buku').classList.remove('hidden');
+                formTambahBuku.classList.add('hidden');
+                colAksiBuku.classList.add('hidden');
+                badgeBuku.innerText = 'Akses Anggota: Lihat & Cari Katalog';
+                showTab('buku');
+            } else if (role === 'pustakawan') {
+                // Pustakawan: Sesuai tugas operasional sirkulasi (tanpa hak hapus master data)
+                ['buku', 'peminjaman', 'transaksi', 'kategori', 'laporan'].forEach(t => {
+                    document.getElementById('nav-' + t).classList.remove('hidden');
+                });
+                formTambahBuku.classList.remove('hidden');
+                colAksiBuku.classList.add('hidden');
+                colAksiKat.classList.add('hidden');
+                badgeBuku.innerText = 'Akses Pustakawan: Lihat & Tambah Buku';
+                showTab('peminjaman');
+            } else if (role === 'admin') {
+                // Admin: Semua tab + hak penuh (termasuk hapus)
+                allTabs.forEach(t => document.getElementById('nav-' + t).classList.remove('hidden'));
+                formTambahBuku.classList.remove('hidden');
+                colAksiBuku.classList.remove('hidden');
+                colAksiKat.classList.remove('hidden');
+                badgeBuku.innerText = 'Akses Admin: Full CRUD';
+                showTab('peminjaman');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            ['buku', 'peminjaman', 'transaksi', 'kategori', 'laporan'].forEach(t => {
+                document.getElementById('nav-' + t).classList.add('hidden');
+            });
+            document.getElementById('userInfo').innerHTML =
+                `<span class="bg-indigo-900 px-3 py-1 rounded">Status: Belum Login</span>`;
+            showTab('login');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById('loginEmail').value,
+                    password: document.getElementById('loginPass').value
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                currentUser = data.user;
+                document.getElementById('userInfo').innerHTML = `
+                    <span class="bg-emerald-600 px-3 py-1 rounded font-semibold">${currentUser.nama_lengkap} (${currentUser.role.toUpperCase()})</span>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-xs font-semibold">Logout</button>
+                `;
+                aturTampilanRole(currentUser.role);
+            } else {
+                alert('Gagal: ' + data.message);
+            }
+        }
+
+        async function loadPeminjaman(page) {
+            currentPage = page;
+            const status = document.getElementById('filterStatus').value;
+            const kode = document.getElementById('filterKode').value;
+            const res = await fetch(`/api/peminjaman?page=${page}&limit=15&status=${status}&kode=${kode}`, {
+                headers: authHeaders()
+            });
+            const json = await res.json();
+            document.getElementById('pinjamStats').innerText = `Menampilkan halaman ${json.page} dari ~${json.total_halaman.toLocaleString()} halaman (Total ~${json.total_data.toLocaleString()} baris)`;
+            document.getElementById('pageIndicator').innerText = `Halaman ${json.page}`;
+            document.getElementById('tbodyPeminjaman').innerHTML = json.data.map(r => `
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="p-2">${r.id_peminjaman}</td>
+                    <td class="p-2 font-mono text-xs">${r.kode_transaksi}</td>
+                    <td class="p-2">${r.nama_lengkap}</td>
+                    <td class="p-2">${r.judul}</td>
+                    <td class="p-2 text-xs">${new Date(r.tanggal_pinjam).toLocaleDateString('id-ID')}</td>
+                    <td class="p-2 text-xs">${new Date(r.tanggal_jatuh_tempo).toLocaleDateString('id-ID')}</td>
+                    <td class="p-2"><span class="px-2 py-0.5 rounded text-xs font-semibold ${r.status === 'kembali' ? 'bg-green-100 text-green-800' : r.status === 'dipinjam' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}">${r.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function changePage(delta) {
+            if (currentPage + delta >= 1) loadPeminjaman(currentPage + delta);
+        }
+
+        async function handlePinjam(e) {
+            e.preventDefault();
+            const res = await fetch('/api/transaksi/pinjam', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    id_anggota: document.getElementById('trxIdAnggota').value,
+                    id_buku: document.getElementById('trxIdBuku').value
+                })
+            });
+            const data = await res.json();
+            alert(data.success ? `Sukses! Kode: ${data.kode_transaksi} (ID: ${data.id_peminjaman})` : 'Error: ' + data.message);
+        }
+
+        async function handleKembali(e) {
+            e.preventDefault();
+            const res = await fetch('/api/transaksi/kembali', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    id_peminjaman: document.getElementById('kembaliIdPinjam').value,
+                    simulasi_telat_hari: document.getElementById('kembaliTelat').value
+                })
+            });
+            const data = await res.json();
+            alert(data.success ? `Dikembalikan! Status: ${data.status}, Denda: Rp${data.denda}` : 'Error: ' + data.message);
+        }
+
+        async function loadBuku() {
+            const q = document.getElementById('searchBuku').value;
+            const res = await fetch(`/api/buku?search=${encodeURIComponent(q)}`, { headers: authHeaders() });
+            const json = await res.json();
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            document.getElementById('tbodyBuku').innerHTML = json.data.map(b => `
+                <tr class="border-b">
+                    <td class="p-2">${b.id_buku}</td>
+                    <td class="p-2 text-xs">${b.isbn}</td>
+                    <td class="p-2 font-medium">${b.judul}</td>
+                    <td class="p-2">${b.penulis}</td>
+                    <td class="p-2 text-xs">${b.nama_kategori}</td>
+                    <td class="p-2">${b.stok_tersedia}/${b.stok_total}</td>
+                    ${isAdmin ? `<td class="p-2"><button onclick="deleteBuku(${b.id_buku})" class="bg-red-500 text-white px-2 py-0.5 rounded text-xs">Hapus</button></td>` : ''}
+                </tr>
+            `).join('');
+        }
+
+        async function saveBuku(e) {
+            e.preventDefault();
+            const res = await fetch('/api/buku', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    id_kategori: document.getElementById('bukuKat').value,
+                    isbn: document.getElementById('bukuIsbn').value,
+                    judul: document.getElementById('bukuJudul').value,
+                    penulis: document.getElementById('bukuPenulis').value,
+                    penerbit: document.getElementById('bukuPenerbit').value,
+                    tahun_terbit: document.getElementById('bukuTahun').value,
+                    stok_total: document.getElementById('bukuStok').value
+                })
+            });
+            const data = await res.json();
+            if (data.success) { e.target.reset(); loadBuku(); } else alert(data.message);
+        }
+
+        async function deleteBuku(id) {
+            if (!confirm('Hapus buku ini?')) return;
+            const res = await fetch(`/api/buku/${id}`, { method: 'DELETE', headers: authHeaders() });
+            const data = await res.json();
+            if (data.success) loadBuku(); else alert(data.message);
+        }
+
+        async function loadKategori() {
+            const res = await fetch('/api/kategori', { headers: authHeaders() });
+            const json = await res.json();
+            if (!json.success) return alert(json.message);
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            document.getElementById('tbodyKategori').innerHTML = json.data.map(k => `
+                <tr class="border-b">
+                    <td class="p-2">${k.id_kategori}</td>
+                    <td class="p-2 font-mono text-xs">${k.kode_kategori}</td>
+                    <td class="p-2 font-medium">${k.nama_kategori}</td>
+                    <td class="p-2 text-xs">${k.deskripsi || '-'}</td>
+                    ${isAdmin ? `<td class="p-2"><button onclick="deleteKategori(${k.id_kategori})" class="bg-red-500 text-white px-2 py-0.5 rounded text-xs">Hapus</button></td>` : ''}
+                </tr>
+            `).join('');
+        }
+
+        async function saveKategori(e) {
+            e.preventDefault();
+            const res = await fetch('/api/kategori', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    kode_kategori: document.getElementById('katKode').value,
+                    nama_kategori: document.getElementById('katNama').value,
+                    deskripsi: document.getElementById('katDesc').value
+                })
+            });
+            const data = await res.json();
+            if (data.success) { e.target.reset(); loadKategori(); } else alert(data.message);
+        }
+
+        async function deleteKategori(id) {
+            if (!confirm('Hapus kategori ini?')) return;
+            const res = await fetch(`/api/kategori/${id}`, { method: 'DELETE', headers: authHeaders() });
+            const data = await res.json();
+            if (data.success) loadKategori(); else alert(data.message);
+        }
+
+        async function loadLaporan() {
+            const res = await fetch('/api/laporan', { headers: authHeaders() });
+            const json = await res.json();
+            document.getElementById('tbodyTopBuku').innerHTML = json.top_buku.map((b, i) => `
+                <tr class="border-b">
+                    <td class="p-2 font-bold">${i + 1}</td>
+                    <td class="p-2">${b.judul}</td>
+                    <td class="p-2 text-xs">${b.penulis}</td>
+                    <td class="p-2 font-semibold text-indigo-700">${Number(b.total_dipinjam).toLocaleString()}x</td>
+                </tr>
+            `).join('');
+            document.getElementById('tbodyBulanan').innerHTML = json.rekap_bulanan.map(m => `
+                <tr class="border-b">
+                    <td class="p-2 font-mono">${m.bulan}</td>
+                    <td class="p-2">${Number(m.jumlah_transaksi).toLocaleString()}</td>
+                    <td class="p-2 text-red-600">${Number(m.jumlah_terlambat).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
