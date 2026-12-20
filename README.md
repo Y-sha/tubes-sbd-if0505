@@ -76,10 +76,10 @@ Salin file `.env.example` menjadi `.env` di direktori utama proyek, lalu sesuaik
 PORT=3000
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=
+DB_USER=app_perpus
+DB_PASSWORD=isi_password_app_perpus_di_sini
 DB_NAME=perpustakaan
-AES_KEY=kunci_rahasia_perpus_2026
+AES_KEY=isi_kunci_aes_yang_sama_dengan_generator_py
 ```
 
 ### Langkah 4: Instalasi Dependensi & Jalankan Server
