@@ -1,6 +1,6 @@
 # Sistem Informasi Manajemen Perpustakaan (`perpustakaan`)
 
-Tugas Besar Mata Kuliah **Sistem Basis Data** — Implementasi basis data relasional **MySQL 8.x (InnoDB)** berskala besar ($\ge 1.000.000$ baris) beserta aplikasi web (Node.js/Express), pengujian beban (*stress test* Apache JMeter), pemulihan bencana (*Backup & Point-in-Time Recovery*), dan pengamanan basis data berlapis (RBAC, Enkripsi AES, *Prepared Statements*, dan *Audit Log*).
+Tugas Besar Mata Kuliah **Sistem Basis Data**  Implementasi basis data relasional **MySQL 8.x (InnoDB)** berskala besar ($\ge 1.000.000$ baris) beserta aplikasi web (Node.js/Express), pengujian beban (*stress test* Apache JMeter), pemulihan bencana (*Backup & Point-in-Time Recovery*), dan pengamanan basis data berlapis (RBAC, Enkripsi AES, *Prepared Statements*, dan *Audit Log*).
 
 ---
 
@@ -54,7 +54,7 @@ Pastikan perangkat sudah terpasang komponen berikut sebelum menjalankan aplikasi
 
 ### Langkah 1: Clone Repositori
 ```bash
-git clone <URL_REPOSITORI_GITHUB_KELOMPOK>
+git clone https://github.com/Y-sha/tubes-sbd-if0505
 cd tubessbd
 ```
 
@@ -119,7 +119,6 @@ Pastikan server `node server.js` sudah berjalan, lalu jalankan pengujian dalam m
 ---
 
 ## 7. Anggota Kelompok
-1. **[Nama Anggota 1 - NIM]** — Desain ERD, Skema Database (`schema.sql`), Generator 1 Juta Baris, Backup & Recovery (PITR)
-2. **[Nama Anggota 2 - NIM]** — Backend REST API (`server.js`), Transaksi Atomik, RBAC, Enkripsi AES, SQL Injection, & Audit Trigger
-3. **[Nama Anggota 3 - NIM]** — Frontend Antarmuka Web (`index.html`), Diagram Arsitektur, & Dokumentasi Repositori
-4. **[Nama Anggota 4 - NIM]** — Pengujian Beban Apache JMeter (`rencana.jmx`), Analisis Bottleneck, Video Demo, & Laporan
+1. **Nabil Taufiqur Rahman - 108072500157** - ERD, schema.sql, generator data (Bab II–III), Backup-recovery dan keamanan (Bab VI–VII)
+2. **Nicodemus Christiano Pincuan - 108072530011** - Backend, frontend, fitur transaksi (Bab IV)
+3. **Muhammad Rafii Hafidz - 108072500104** - Rencana dan eksekusi JMeter (Bab V)
