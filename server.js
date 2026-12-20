@@ -10,7 +10,6 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Connection Pool (Konfigurasi untuk Tahap 3 & Tahap 4 JMeter)
 const pool = mysql.createPool({
     host: process.env.DB_HOST || '127.0.0.1',
     port: process.env.DB_PORT || 3306,
@@ -22,7 +21,6 @@ const pool = mysql.createPool({
     queueLimit: 0
 });
 
-// Middleware Validasi Role (RBAC Tingkat Aplikasi)
 function cekRole(allowedRoles) {
     return (req, res, next) => {
         const userRole = req.headers['x-user-role'];
@@ -36,9 +34,6 @@ function cekRole(allowedRoles) {
     };
 }
 
-// =========================================================
-// 1. LOGIN MULTI-ROLE
-// =========================================================
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -74,9 +69,6 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// =========================================================
-// 2. CRUD KATEGORI (Read/Create/Update: Admin & Pustakawan | Delete: Admin)
-// =========================================================
 app.get('/api/kategori', cekRole(['admin', 'pustakawan']), async (req, res) => {
     try {
         const search = req.query.search ? `%${req.query.search}%` : '%';
@@ -137,9 +129,6 @@ app.delete('/api/kategori/:id', cekRole(['admin']), async (req, res) => {
     }
 });
 
-// =========================================================
-// 3. CRUD BUKU (Read: Semua Role Login | Create/Update: Admin & Pustakawan | Delete: Admin)
-// =========================================================
 app.get('/api/buku', cekRole(['admin', 'pustakawan', 'anggota', 'jmeter']), async (req, res) => {
     try {
         const search = req.query.search ? `%${req.query.search}%` : '%';
@@ -212,11 +201,6 @@ app.delete('/api/buku/:id', cekRole(['admin']), async (req, res) => {
     }
 });
 
-// =========================================================
-// 4. PENCARIAN & PAGINASI TABEL BESAR (1 JUTA BARIS)
-//    - Admin & Pustakawan: Lihat semua transaksi
-//    - Anggota: Hanya melihat riwayat peminjaman miliknya sendiri
-// =========================================================
 app.get('/api/peminjaman', cekRole(['admin', 'pustakawan', 'anggota', 'jmeter']), async (req, res) => {
     try {
         const userRole = req.headers['x-user-role'];
@@ -289,9 +273,6 @@ app.get('/api/peminjaman', cekRole(['admin', 'pustakawan', 'anggota', 'jmeter'])
     }
 });
 
-// =========================================================
-// 5. TRANSAKSI MULTI-TABEL (Admin & Pustakawan + Simulasi JMeter)
-// =========================================================
 app.post('/api/transaksi/pinjam', cekRole(['admin', 'pustakawan', 'jmeter']), async (req, res) => {
     const conn = await pool.getConnection();
     try {
@@ -399,9 +380,6 @@ app.post('/api/transaksi/kembali', cekRole(['admin', 'pustakawan']), async (req,
     }
 });
 
-// =========================================================
-// 6. HALAMAN LAPORAN / AGREGASI (Admin & Pustakawan + JMeter)
-// =========================================================
 app.get('/api/laporan', cekRole(['admin', 'pustakawan', 'jmeter']), async (req, res) => {
     try {
         const [topBuku] = await pool.query(`
