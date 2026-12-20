@@ -30,9 +30,8 @@ flowchart LR
 │   ├── jmeterexport_csv.py     # Skrip eksport data dinamis ke CSV
 │   └── data_uji.csv            # Dataset dinamis (email, kode transaksi, ID buku/anggota)
 ├── scripts/
-│   └── backup_harian.bat       # Skrip otomatisasi backup & rotasi file
+│   └── backup.bat              # Skrip otomatisasi backup & rotasi file
 ├── .env.example                # Template konfigurasi environment variable
-├── .gitignore                  # Daftar file/folder yang diabaikan Git
 ├── package.json                # Daftar dependensi Node.js
 ├── server.js                   # REST API Backend Express + MySQL2 Connection Pool
 └── README.md                   # Dokumentasi proyek dan petunjuk instalasi
