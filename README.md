@@ -2,6 +2,8 @@
 
 Tugas Besar Mata Kuliah **Sistem Basis Data**  Implementasi basis data relasional **MySQL 8.x (InnoDB)** berskala besar ($\ge 1.000.000$ baris) beserta aplikasi web (Node.js/Express), pengujian beban (*stress test* Apache JMeter), pemulihan bencana (*Backup & Point-in-Time Recovery*), dan pengamanan basis data berlapis (RBAC, Enkripsi AES, *Prepared Statements*, dan *Audit Log*).
 
+# Video Demo : https://youtu.be/fpUJFPMXr3A
+
 ---
 
 ## 1. Arsitektur Sistem
